@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "dsh-codex-continuity",
   "version": "2.0.0",
   "description": "在 DSH 的模型菜单里切换模型、拖动推理档位并开启 ∞ 持续模式，支持不定时和按分钟自动暂停。 / Adds an infinity persistent mode to the DSH model menu with untimed and timed goals.",
