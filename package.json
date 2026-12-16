@@ -1,18 +1,18 @@
-{
+﻿{
   "name": "dsh-codex-continuity",
   "version": "2.0.0",
   "description": "在 DSH 的模型菜单里切换模型、拖动推理档位并开启 ∞ 持续模式，支持不定时和按分钟自动暂停。 / Adds an infinity persistent mode to the DSH model menu with untimed and timed goals.",
   "icon": "./icon.svg",
   "license": "MIT",
-  "author": "ttmouse-ctrl",
+  "author": "guishen101",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ttmouse-ctrl/dsh-codex-continuity.git"
+    "url": "git+https://github.com/guishen101/dsh-codex-continuity.git"
   },
   "bugs": {
-    "url": "https://github.com/ttmouse-ctrl/dsh-codex-continuity/issues"
+    "url": "https://github.com/guishen101/dsh-codex-continuity/issues"
   },
-  "homepage": "https://github.com/ttmouse-ctrl/dsh-codex-continuity#readme",
+  "homepage": "https://github.com/guishen101/dsh-codex-continuity#readme",
   "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "continuity", "persistent-task", "ui"],
   "type": "module",
   "main": "./lib/index.js",
@@ -46,3 +46,4 @@
     }
   }
 }
+

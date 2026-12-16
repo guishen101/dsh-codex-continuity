@@ -1,4 +1,4 @@
-# DSH 模型菜单与持续模式
+﻿# DSH 模型菜单与持续模式
 
 点击 DSH 输入框下方的模型名即可调节推理档位。最右侧的 **∞ 持续** 会使用当前模型支持的最强手动推理档位，并由 DSH 原生目标驱动在同一会话继续工作。
 
@@ -39,7 +39,7 @@
 **从 GitHub 安装（推荐）**：在 DSH 的「插件 → 添加插件」输入：
 
 ```
-github:ttmouse-ctrl/dsh-codex-continuity
+github:guishen101/dsh-codex-continuity
 ```
 
 **从插件市场安装**：把本仓库发布出去的 `index.json` 地址加入 DSH 的插件索引源，然后在「发现」页搜索 Codex continuity 安装。
@@ -63,3 +63,4 @@ node --test
 ```
 
 接口由 DSH 同源认证保护。GET `/dsh-codex-continuity/api?sessionId=<id>` 返回当前状态。POST 发送 JSON，字段包含 `op`、`sessionId` 和相应选项。常用操作为 `enable`、`disable`、`configure`、`edit`、`clear`、`status` 和 `selftest`。原版 `start`、`restart`、`stop`、`setStatus` 仍可使用。修改持续方式时会沿用目标 ID 和原目标文字。
+
