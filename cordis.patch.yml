@@ -1,0 +1,6 @@
+# dsh-codex-continuity bundle patch
+#
+# 服务端使用 DSH 自带的同会话目标驱动。模型菜单由 dsh.client 载入。
+- insert:
+    - id: codex-continuity
+      name: 'dsh-codex-continuity'

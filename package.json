@@ -1,0 +1,48 @@
+{
+  "name": "dsh-codex-continuity",
+  "version": "2.0.0",
+  "description": "在 DSH 的模型菜单里切换模型、拖动推理档位并开启 ∞ 持续模式，支持不定时和按分钟自动暂停。 / Adds an infinity persistent mode to the DSH model menu with untimed and timed goals.",
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": "ttmouse-ctrl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ttmouse-ctrl/dsh-codex-continuity.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ttmouse-ctrl/dsh-codex-continuity/issues"
+  },
+  "homepage": "https://github.com/ttmouse-ctrl/dsh-codex-continuity#readme",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "continuity", "persistent-task", "ui"],
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "test",
+    "preview"
+  ],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22", "dsh": "^0.3.0-rc.2" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  }
+}

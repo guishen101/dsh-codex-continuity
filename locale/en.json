@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Codex continuity",
+    "description": "Adds an infinity persistent mode to DSH's model menu. Drag the reasoning slider; its rightmost infinity end starts a continuous goal that keeps working until done, or until a timer or token budget pauses it. Persistent mode repeatedly calls your selected model and uses credits; set a timer or token budget to limit spending.",
+    "detail": "docs/DETAIL.md"
+  }
+}

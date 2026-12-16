@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH 模型菜单与持续模式</title>
+<style>
+  :root{color-scheme:light dark;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;background:light-dark(#f6f6f8,#17171a);color:light-dark(#23232a,#f4f4f6);--muted:light-dark(#60606d,#b7b7c4);--accent:light-dark(#6029aa,#c6a4ff)}
+  *{box-sizing:border-box}
+  body{margin:0;padding:clamp(20px,7vw,76px) 16px}
+  main{max-width:740px;margin:auto}
+  header{text-align:center;margin-bottom:28px}
+  h1{font-size:clamp(24px,5vw,34px);line-height:1.4;letter-spacing:-.02em;margin:.25em 0}
+  p{color:var(--muted);margin:0}
+  .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:16px}
+  figure{margin:0;padding:6px 0 18px;background:#fff;border-radius:20px;color:#242429;box-shadow:0 1px 4px #1111}
+  img{display:block;margin:auto;max-width:100%;height:auto;border-radius:16px}
+  figcaption{text-align:center;padding:0 12px}
+  strong{color:var(--accent)}
+  section{max-width:610px;margin:34px auto 0}
+  h2{font-size:18px;margin:0}
+  ul{padding-left:1.25em;margin-top:10px}
+  li{margin:9px 0}
+  small{color:var(--muted);display:block;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p>DSH 桌面版 · 模型菜单</p>
+    <h1>拖到 <strong>∞</strong> 开启持续</h1>
+    <p>点击输入框底部的模型名，打开滑轨。</p>
+  </header>
+  <div class="examples">
+    <figure><img src="desktop-max.png" alt="推理档位停在 Max，右端显示未选中的持续标志" width="350" height="146"><figcaption>普通档位　·　松手应用</figcaption></figure>
+    <figure><img src="desktop-infinity.png" alt="持续档的紫色星尘轨道与白色无穷旋钮" width="350" height="146"><figcaption>持续档位　·　拖回普通档暂停</figcaption></figure>
+  </div>
+  <section>
+    <h2>设置任务时间</h2>
+    <ul>
+      <li>点击面板顶部的档位名，或右键底部模型按钮，打开持续设置。</li>
+      <li>选择<strong>不定时</strong>让模型自行判断完成，或选择<strong>定时</strong>并输入分钟数，到点自动暂停。</li>
+      <li>空闲时开启会等下一条消息再开始。已有暂停目标时会继续原目标，点「目标与用量」可编辑或清除。</li>
+      <li>点击面板中的模型名切换模型。右上角复位按钮可恢复默认档位并关闭持续。</li>
+    </ul>
+    <small>以上为实际桌面菜单截图。此说明页不会连接模型或启动任务。</small>
+  </section>
+</main>
+</body>
+</html>
