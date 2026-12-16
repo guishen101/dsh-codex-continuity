@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Community Plugins",
+    "zh": "DSH 社区插件"
+  },
+  "description": {
+    "en": "Community plugins for DeepSeek Harness.",
+    "zh": "DeepSeek Harness 社区插件。"
+  },
+  "metadata": {
+    "categories": {
+      "ui": {
+        "title": {
+          "en": "User interface",
+          "zh": "用户界面"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-codex-continuity",
+      "title": {
+        "en": "Codex continuity",
+        "zh": "Codex 持续模式"
+      },
+      "description": {
+        "en": "Codex-style model slider and persistent mode for DSH",
+        "zh": "让 DSH 拥有 Codex 同款的模型滑块与持续功能：紫色星尘推理滑轨 + ∞ 持续档"
+      },
+      "icon": "https://github.com/guishen101/dsh-codex-continuity/raw/a9f6aa1aa27e3596a6ce937657b49f531033bd04/icon.svg",
+      "author": "guishen101",
+      "homepage": "https://github.com/guishen101/dsh-codex-continuity#readme",
+      "repository": {
+        "url": "https://github.com/guishen101/dsh-codex-continuity"
+      },
+      "metadata": {
+        "category": "ui",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "continuity",
+          "persistent-task",
+          "ui"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "2.0.0",
+          "publishTimestamp": 1797431714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/guishen101/dsh-codex-continuity",
+            "commit": "a9f6aa1aa27e3596a6ce937657b49f531033bd04"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.2"
+          }
+        }
+      ]
+    }
+  ]
+}
