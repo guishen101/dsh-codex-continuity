@@ -1,7 +1,7 @@
 {
   "name": "dsh-codex-continuity",
   "version": "2.0.0",
-  "description": "在 DSH 的模型菜单里切换模型、拖动推理档位并开启 ∞ 持续模式，支持不定时和按分钟自动暂停。 / Adds an infinity persistent mode to the DSH model menu with untimed and timed goals.",
+  "description": "让 DSH 拥有 Codex 同款的模型滑块与持续功能：紫色星尘推理滑轨 + ∞ 持续档 / Codex-style model slider and persistent mode for DSH",
   "icon": "./icon.svg",
   "license": "MIT",
   "author": "guishen101",
@@ -13,7 +13,14 @@
     "url": "https://github.com/guishen101/dsh-codex-continuity/issues"
   },
   "homepage": "https://github.com/guishen101/dsh-codex-continuity#readme",
-  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "continuity", "persistent-task", "ui"],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "continuity",
+    "persistent-task",
+    "ui"
+  ],
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -35,15 +42,23 @@
     "test",
     "preview"
   ],
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=22", "dsh": "^0.3.0-rc.2" },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
+  },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   }
 }
-
