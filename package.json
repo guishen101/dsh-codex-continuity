@@ -40,7 +40,8 @@
     "LICENSE",
     "README.md",
     "test",
-    "preview"
+    "preview",
+    "screenshots.json"
   ],
   "scripts": {
     "test": "node --test"
