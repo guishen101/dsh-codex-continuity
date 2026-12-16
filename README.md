@@ -6,6 +6,10 @@
 | --- | --- |
 | ![DSH 桌面版的 Max 档](preview/desktop-max.png) | ![DSH 桌面版的持续档预览](preview/desktop-infinity.png) |
 
+## 来源与致谢
+
+本插件基于 [Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)（MIT 许可）二次开发，在其 Codex 风格推理档位滑轨的基础上加入 ∞ 持续档、不定时 / 定时目标与用量控制。原项目的版权声明见 [LICENSE](LICENSE)，在此致谢。
+
 ## 操作
 
 | 入口 | 用法 |
