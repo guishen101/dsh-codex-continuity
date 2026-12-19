@@ -7,6 +7,14 @@
 | DSH 蓝 | ![蓝色 Max 档](preview/desktop-max.png) | ![蓝色持续档](preview/desktop-infinity.png) |
 | 星云紫 | ![紫色 Max 档](preview/purple-max.png) | ![紫色持续档](preview/purple-infinity.png) |
 
+## 使用主题插件
+
+从 2.1.1 开始，使用 [dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) 的自定义模型菜单时，悬停或点击输入框旁的**模型名称**，滑轨会出现在模型列表下方。点击「持续设置」或右键模型名称即可设置定时、目标、预算和配色。主题旁边的 MAX 等推理按钮仍由主题管理。
+
+已在 dsh-claude-style 0.23.4 的浅色和深色界面验证。其他主题若保留 `conversation.input.model.options` 插槽，插件也会尝试在菜单中直接展示滑轨。完全移除此插槽的主题需要另行适配。
+
+![Claude Style 测试会话中的模型列表与持续滑轨](preview/claude-style.png)
+
 ## 来源与致谢
 
 本插件基于 [Microqian2th/dsh-codex-effort-slider](https://github.com/Microqian2th/dsh-codex-effort-slider)（MIT 许可）二次开发，在其 Codex 风格推理档位滑轨的基础上加入 ∞ 持续档、不定时 / 定时目标与用量控制。原项目的版权声明见 [LICENSE](LICENSE)，在此致谢。
