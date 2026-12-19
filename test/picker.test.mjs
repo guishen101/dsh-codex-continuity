@@ -110,6 +110,42 @@ test('picker keeps the title, reset, model chooser and rail without a speed acti
   assert.equal(choices[0].reasoningEffort, info().standard.id)
 })
 
+test('the animated sky stays inside the decorative fill and keeps its phase across updates', async t => {
+  const { renderMenu, store, info, palette, choices, requests, switchTo } = await fixture(t)
+  const render = () => {
+    const component = renderMenu().children[0].children[2]
+    const rail = component.component(component.props)
+    const [track, knob] = rail.children
+    assert.equal(rail.props.role, 'slider')
+    assert.equal(track.props['aria-hidden'], true)
+    assert.equal(knob.props.className, 'dcc-knob')
+    const fill = track.children[0]
+    assert.equal(fill.props.className, 'dcc-fill')
+    return { sky: fill.children[0], props: rail.props }
+  }
+  const { sky, props } = render()
+  assert.equal(props['data-tone'], 'normal')
+  assert.equal(sky.props.className, 'dcc-sky')
+  assert.deepEqual(sky.children.map(layer => layer.component), ['div', 'svg', 'svg'])
+  for (const layer of sky.children.slice(1)) assert.equal(layer.props.focusable, 'false')
+  for (const [preview, expected] of [[info().levels.at(-2), 'strong'], [info().levels.at(-1), 'infinite']]) {
+    store.set({ preview })
+    const next = render()
+    assert.equal(next.props['data-tone'], expected)
+    assert.equal(next.props['aria-valuetext'], preview.label)
+    assert.equal(next.sky, sky)
+  }
+  palette.select('purple')
+  store.set({ preview: null })
+  assert.equal(render().sky, sky)
+  assert.equal(render().props['aria-valuenow'], props['aria-valuenow'])
+  switchTo('plain')
+  assert.equal(render().props['data-tone'], 'quiet')
+  assert.equal(render().sky, null)
+  assert.deepEqual(choices, [])
+  assert.deepEqual(requests, [])
+})
+
 test('blue and purple are local appearance choices, independent of running goals and effort', async t => {
   const data = new Map()
   const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) }

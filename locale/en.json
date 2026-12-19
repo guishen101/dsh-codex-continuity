@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Codex-style model slider and persistent mode",
-    "description": "Adjust reasoning effort in the DSH model menu with a Codex-style slider in DSH Blue or Nebula Purple. Drag to ∞ to keep working toward a goal in the same session. Persistent mode calls the selected model repeatedly and uses credits. Set a timer or token budget to limit usage.",
+    "description": "Adjust reasoning effort with a Codex-style slider and flowing gradients in DSH Blue or Nebula Purple. Drag to ∞ to keep working toward a goal in the same session. Persistent mode calls the selected model repeatedly and uses credits. Set a timer or token budget to limit usage.",
     "detail": "docs/DETAIL.md"
   }
 }
