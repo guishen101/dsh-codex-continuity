@@ -28,10 +28,10 @@
         "zh": "Codex 持续模式"
       },
       "description": {
-        "en": "Codex-style model picker and persistent mode for DSH with blue and purple stardust themes",
-        "zh": "DSH 的 Codex 风格模型滑块与 ∞ 持续模式，可选 DSH 蓝和星云紫两套星尘渐变"
+        "en": "Codex-style model picker and persistent mode for DSH with flowing blue and purple stardust gradients",
+        "zh": "DSH 的 Codex 风格模型滑块与 ∞ 持续模式，可选 DSH 蓝和星云紫两套流动星光渐变"
       },
-      "icon": "https://github.com/guishen101/dsh-codex-continuity/raw/e92ab001f4322b681de2da84b9d4bb82e41ab7a8/icon.svg",
+      "icon": "https://github.com/guishen101/dsh-codex-continuity/raw/f13f566da75ee96865b1fa2558020846375239ad/icon.svg",
       "author": "guishen101",
       "homepage": "https://github.com/guishen101/dsh-codex-continuity#readme",
       "repository": {
@@ -52,12 +52,12 @@
       },
       "versions": [
         {
-          "version": "2.1.1",
-          "publishTimestamp": 1797690420,
+          "version": "2.1.2",
+          "publishTimestamp": 1797692597,
           "source": {
             "type": "git",
             "url": "https://github.com/guishen101/dsh-codex-continuity",
-            "commit": "e92ab001f4322b681de2da84b9d4bb82e41ab7a8"
+            "commit": "f13f566da75ee96865b1fa2558020846375239ad"
           },
           "engines": {
             "dsh": "^0.3.0-rc.2"
