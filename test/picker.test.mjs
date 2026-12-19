@@ -14,7 +14,7 @@ function model(id, efforts, defaultEffort) {
     defaultEffort, efforts: efforts.map(e => ({ id: e, name: e.toUpperCase() })),
   } }) }
 }
-async function fixture(t) {
+async function fixture(t, localStorage) {
   const rows = new Map(), subscriptions = new Set(), choices = [], requests = []
   const env = { status: initial() }
   const state = {
@@ -66,11 +66,15 @@ async function fixture(t) {
   const loader = { load(pkg) {
     assert.equal(pkg.id, 'dsh-codex-continuity')
     client = pkg.factory(name => name === 'react' ? {
-      createElement: (component, props) => ({ component, props }),
+      createElement: (component, props, ...children) => ({ component, props, children }),
+      useSyncExternalStore: (_, snapshot) => snapshot(),
+      useState: value => [value, () => {}],
+      useRef: current => ({ current }),
+      useEffect() {}, useLayoutEffect() {},
     } : {})
   } }
   vm.runInNewContext(src, {
-    window: { __ModuleLoader__: loader }, document: { hidden: false, addEventListener() {}, removeEventListener() {} },
+    window: { __ModuleLoader__: loader, localStorage }, document: { hidden: false, addEventListener() {}, removeEventListener() {} },
     fetch, setTimeout, clearTimeout, AbortSignal, console,
   })
   client.apply({
@@ -80,14 +84,72 @@ async function fixture(t) {
   })
   const seat = rows.get('conversation.input.right')
   const menu = rows.get('conversation.input.model.options')
-  const store = seat({ sessionId: 'one' }).props.store
+  const { store, palette } = seat({ sessionId: 'one' }).props
+  const renderMenu = () => {
+    const { component, props } = menu({ sessionId: 'one' })
+    return component(props)
+  }
   assert.equal(menu({ sessionId: 'one' }).props.store, store)
   assert.notEqual(menu({ sessionId: 'two' }).props.store, store)
+  assert.equal(menu({ sessionId: 'two' }).props.palette, palette)
   const stop = store.subscribe(() => {})
   t.after(stop)
   await delay(1)
-  return { env, switchTo, emit, store, choices, requests, info: () => store.snapshot().info, state }
+  return { env, switchTo, emit, store, choices, requests, info: () => store.snapshot().info, state, palette, renderMenu }
 }
+
+test('picker keeps the title, reset, model chooser and rail without a speed action', async t => {
+  const { renderMenu, store, info, choices } = await fixture(t)
+  const [top, models, rail] = renderMenu().children[0].children
+  assert.deepEqual(top.children.map(b => b.props['aria-label']), ['档位与持续设置', '恢复默认档位'])
+  assert.equal(models.props['aria-label'], '切换模型')
+  assert.equal(rail.component(rail.props).props.role, 'slider')
+  assert.equal('toggleFast' in store, false)
+  await top.children[1].props.onClick()
+  assert.equal(choices.length, 1)
+  assert.equal(choices[0].reasoningEffort, info().standard.id)
+})
+
+test('blue and purple are local appearance choices, independent of running goals and effort', async t => {
+  const data = new Map()
+  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) }
+  const { palette, renderMenu, store, info, choices, requests } = await fixture(t, storage)
+  assert.equal(renderMenu().props['data-dcc-theme'], 'blue')
+  await store.commit(info().levels.at(-1))
+  const status = store.snapshot().status
+  const updates = []
+  const stop = palette.subscribe(() => updates.push(palette.snapshot()))
+  store.set({ openSettings: true })
+  const prefs = renderMenu().children[0]
+  const colors = prefs.component(prefs.props).children.find(child => child?.props?.['aria-label'] === '滑轨配色')
+  const buttons = colors.children[1].children
+  assert.deepEqual(buttons.map(b => b.props['aria-label']), ['DSH 蓝', '星云紫'])
+  buttons[1].props.onClick()
+  assert.equal(renderMenu().props['data-dcc-theme'], 'purple')
+  assert.equal(store.snapshot().status, status)
+  assert.equal(status.enabled, true)
+  assert.equal(choices.length, 1)
+  assert.deepEqual(requests.map(r => r.op), ['enable'])
+  const reopened = await fixture(t, storage)
+  assert.equal(reopened.palette.snapshot(), 'purple')
+  palette.onStorage({ key: 'unrelated', newValue: 'blue' })
+  palette.onStorage({ key: 'dsh-codex-continuity.theme', newValue: 'blue' })
+  stop()
+  palette.select('purple')
+  assert.deepEqual(updates, ['purple', 'blue'])
+})
+
+test('invalid or blocked appearance storage leaves both themes available', async t => {
+  const { palette, choices, requests } = await fixture(t, {
+    getItem: () => 'unknown', setItem() { throw Error('storage disabled') },
+  })
+  assert.equal(palette.snapshot(), 'blue')
+  palette.select('purple')
+  assert.equal(palette.snapshot(), 'purple')
+  palette.onStorage({ key: null, newValue: null })
+  assert.equal(palette.snapshot(), 'blue')
+  assert.deepEqual([choices, requests], [[], []])
+})
 
 test('the menu is provider-driven, ordered, and has exactly one ∞ endpoint', async t => {
   const { info, switchTo } = await fixture(t)
@@ -133,14 +195,13 @@ test('a model with no reasoning support never receives an invented effort', asyn
   assert.equal(choices.at(-1).reasoningEffort, 'high')
 })
 
-test('Auto and manual selections both work, bolt and reset use real provider choices', async t => {
+test('Auto, manual selections and reset use real provider choices', async t => {
   const { switchTo, info, choices, store } = await fixture(t)
   switchTo('auto')
   assert.equal(info().selected.label, '自动')
-  await store.commit(info().strongest)
-  await store.toggleFast()
+  await store.commit(info().levels.find(level => level.id === 'low'))
   assert.equal(choices.at(-1).reasoningEffort, 'low')
-  await store.toggleFast()
+  await store.commit(info().strongest)
   assert.equal(choices.at(-1).reasoningEffort, 'high')
   await store.commit(info().standard)
   assert.equal(choices.at(-1).reasoningEffort, 'auto')

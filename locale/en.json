@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Codex-style model slider and persistent mode",
-    "description": "Brings Codex-style model slider and persistent mode to DSH: a draggable purple stardust reasoning slider whose infinity end keeps the model working in the same session until the goal is done, with untimed, timed and token-budget controls. Persistent mode repeatedly calls your selected model and uses credits; set a timer or budget to limit spending.",
+    "description": "Adjust reasoning effort in the DSH model menu with a Codex-style slider in DSH Blue or Nebula Purple. Drag to ∞ to keep working toward a goal in the same session. Persistent mode calls the selected model repeatedly and uses credits. Set a timer or token budget to limit usage.",
     "detail": "docs/DETAIL.md"
   }
 }
