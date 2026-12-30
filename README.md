@@ -2,6 +2,8 @@
 
 在 DeepSeek Harness 的模型菜单里拖动滑轨就能切换推理档位。滑轨有 **DSH 蓝** 和 **星云紫** 两套渐变配色，默认使用 DSH 蓝。拖到最右侧的 **∞ 持续** 档，模型会在同一会话里继续推进目标。
 
+**DSH 0.4 兼容更新**　2.1.3 支持 DSH 0.4.0-rc.2 起的 0.4 系列，保留原有的 0.3 系列支持。更新后请完全退出并重新打开 DSH。滑轨可独立使用，无需安装原版档位插件。可选档位以当前模型提供的推理等级为准。
+
 从 2.1.2 开始，蓝紫滑轨都有流动的光带和两层星光。普通推理档的动效较轻，Max 和 ∞ 档更明显。拖动时光带保持原来的速度，松手才会应用档位。系统开启「减少动态效果」后，滑轨会显示静态渐变。
 
 | 配色 | Max 档 | ∞ 持续档 |
@@ -72,6 +74,8 @@ node --check lib/client.js
 node --check lib/index.js
 node --test
 ```
+
+更新 DSH 后，在源码仓库中可用 PowerShell 7 运行 `./scripts/check-dsh.ps1`。如果 `dsh` 不在 PATH 中，用 `-Dsh` 指定 `dsh.cmd` 的完整路径。脚本让当前 DSH 在临时配置里检查插件是否被加载一次，能发现版本不匹配造成的跳过。它不会启动模型或修改桌面端配置。
 
 接口由 DSH 同源认证保护。GET `/dsh-codex-continuity/api?sessionId=<id>` 返回当前状态。POST 发送 JSON，字段包含 `op`、`sessionId` 和相应选项。常用操作为 `enable`、`disable`、`configure`、`edit`、`clear`、`status` 和 `selftest`。原版 `start`、`restart`、`stop`、`setStatus` 仍可使用。修改持续方式时会沿用目标 ID 和原目标文字。
 
