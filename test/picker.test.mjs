@@ -199,36 +199,80 @@ test('the menu is provider-driven, ordered, and has exactly one ∞ endpoint', a
   assert.deepEqual(labels(), ['默认', 'ECO', 'DEEP', 'LARGE', '持续'])
 })
 
-test('∞ selects the strongest real effort, returning to a normal grade pauses', async t => {
+test('∞ pins the current effort, ordinary grade changes keep the goal armed', async t => {
   const { info, choices, store, requests } = await fixture(t)
   assert.ok(await store.commit(info().levels.at(-1)))
-  assert.deepEqual(choices, [{ provider: 'local', model: 'first', reasoningEffort: 'max' }])
+  assert.deepEqual(choices, [{ provider: 'local', model: 'first', reasoningEffort: 'high' }])
   assert.equal(requests[0].op, 'enable')
   assert.equal(requests[0].sessionId, 'one')
   assert.equal(store.snapshot().status.enabled, true)
   assert.ok(await store.commit(info().levels[0]))
+  assert.equal(requests.length, 1)
+  assert.equal(store.snapshot().status.enabled, true)
+  assert.ok(await store.commit(null, { op: 'disable' }))
   assert.equal(requests[1].op, 'disable')
   assert.equal(choices.at(-1).reasoningEffort, 'low')
   assert.equal(store.snapshot().status.enabled, false)
 })
 
-test('a blank chat pins Max even when that is the inherited default', async t => {
+test('the main switch, grade shortcuts, keyboard and reset operate independently', async t => {
+  const { info, choices, store, requests, renderMenu } = await fixture(t)
+  const panel = () => renderMenu().children[0].children
+  const toggle = () => panel().at(-1).children.at(-1)
+  const slider = () => panel()[2].component(panel()[2].props).props
+  assert.equal(toggle().props['aria-checked'], false)
+  await store.commit(info().levels[0])
+  await toggle().props.onClick()
+  assert.equal(toggle().props['aria-checked'], true)
+  assert.equal(slider()['aria-valuetext'], '轻度')
+  assert.equal(slider()['aria-valuenow'], 0)
+  assert.equal(slider()['aria-valuemax'], 3)
+  assert.equal(slider()['data-tone'], 'infinite')
+  const grades = () => panel().find(c => c?.props?.['aria-label'] === '持续推理档位').children
+  assert.deepEqual(grades().map(b => b.props['aria-label']), ['轻度', '中', '高', 'Max'])
+  await grades().at(-1).props.onClick()
+  assert.equal(info().selected.id, 'max')
+  assert.equal(grades().at(-1).props['aria-pressed'], true)
+  await panel()[0].children[1].props.onClick()
+  assert.equal(info().selected.id, 'medium')
+  for (const [key, value] of [['End', 'max'], ['Home', 'low']]) {
+    slider().onKeyDown({ key, preventDefault() {}, stopPropagation() {} })
+    await delay(0)
+    assert.equal(info().selected.id, value)
+    assert.ok(store.snapshot().status.enabled)
+  }
+  assert.deepEqual(requests.map(r => r.op), ['enable'])
+  await toggle().props.onClick()
+  assert.equal(toggle().props['aria-checked'], false)
+  assert.deepEqual(requests.map(r => r.op), ['enable', 'disable'])
+  assert.equal(choices.at(-1).reasoningEffort, 'low')
+})
+
+test('a blank chat pins even the lowest inherited grade before arming', async t => {
   const { state, emit, info, store, choices } = await fixture(t)
-  state.current.reasoningEffort = 'max'
+  state.current.reasoningEffort = 'low'
   emit()
   await store.commit(info().levels.at(-1))
-  assert.equal(choices[0].reasoningEffort, 'max')
+  assert.equal(choices[0].reasoningEffort, 'low')
 })
 
 test('a model with no reasoning support never receives an invented effort', async t => {
-  const { switchTo, info, choices, store } = await fixture(t)
+  const { switchTo, info, choices, store, renderMenu } = await fixture(t)
   switchTo('plain')
   assert.ok(await store.commit(info().levels.at(-1)))
   assert.equal('reasoningEffort' in choices.at(-1), false)
   assert.equal(store.snapshot().status.enabled, true)
+  const panel = renderMenu().children[0].children
+  const rail = panel[2].component(panel[2].props)
+  assert.equal(rail.props['aria-valuetext'], '默认')
+  assert.equal(rail.props['aria-disabled'], true)
+  assert.equal(rail.props.style['--dcc-p'], '1')
+  assert.equal(panel.at(-1).children.at(-1).props.disabled, false)
   switchTo('auto')
   await delay(220)
-  assert.equal(choices.at(-1).reasoningEffort, 'high')
+  assert.equal(choices.length, 1)
+  assert.equal(info().selected.id, 'auto')
+  assert.equal(store.snapshot().status.enabled, true)
 })
 
 test('Auto, manual selections and reset use real provider choices', async t => {
@@ -237,13 +281,71 @@ test('Auto, manual selections and reset use real provider choices', async t => {
   assert.equal(info().selected.label, '自动')
   await store.commit(info().levels.find(level => level.id === 'low'))
   assert.equal(choices.at(-1).reasoningEffort, 'low')
-  await store.commit(info().strongest)
+  await store.commit(info().levels.find(level => level.id === 'high'))
   assert.equal(choices.at(-1).reasoningEffort, 'high')
   await store.commit(info().standard)
   assert.equal(choices.at(-1).reasoningEffort, 'auto')
 })
 
-test('a rejected selection never starts the engine and failed activation restores grade', async t => {
+test('settings use the chosen low effort, changing the effort does not write goal state', async t => {
+  const { info, choices, requests, store, renderMenu, env } = await fixture(t)
+  await store.commit(info().levels[0])
+  store.set({ openSettings: true })
+  const prefs = renderMenu().children[0]
+  await prefs.component(prefs.props).children.at(-1).props.onClick()
+  assert.equal(choices.at(-1).reasoningEffort, 'low')
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].op, 'enable')
+  assert.ok(!('reasoningEffort' in requests[0]))
+  await delay(0) // settle the refresh queued by the preceding enable
+  Object.assign(env.status, { active: true, waiting: false, goal: { id: 'task' },
+    mode: 'timed', deadline: 12345678, tokenBudget: 400 })
+  await store.refresh()
+  const before = { ...env.status }
+  assert.deepEqual(store.snapshot().status, before)
+  await store.commit(info().levels[3])
+  assert.equal(info().selected.id, 'max')
+  env.reject = true
+  assert.equal(await store.commit(info().levels[0]), false)
+  assert.equal(info().selected.id, 'max')
+  assert.match(store.snapshot().error, /档位不可用/)
+  env.reject = false
+  await store.commit(info().levels[0])
+  assert.equal(info().selected.id, 'low')
+  assert.deepEqual(store.snapshot().status, before)
+  assert.deepEqual(requests.map(r => r.op), ['enable'])
+})
+
+test('reaching the right endpoint while already persistent picks the model maximum only', async t => {
+  const { info, choices, requests, store, renderMenu } = await fixture(t)
+  await store.commit(info().levels[0])
+  await store.commit(info().levels.at(-1))
+  const getRail = () => {
+    const entry = renderMenu().children[0].children[2]
+    return entry.component(entry.props).props
+  }
+  const at = x => ({
+    pointerId: 1, button: 0, isPrimary: true, clientX: x, preventDefault() {}, stopPropagation() {},
+    currentTarget: { focus() {}, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, width: 228 }) },
+  })
+  const rail = getRail()
+  rail.onPointerDown(at(14))
+  rail.onPointerMove(at(214))
+  assert.equal(getRail()['aria-valuetext'], 'Max')
+  assert.equal(choices.at(-1).reasoningEffort, 'low')
+  rail.onPointerUp(at(214))
+  await delay(0)
+  assert.equal(info().selected.id, 'max')
+  const back = getRail()
+  back.onPointerDown(at(214))
+  back.onPointerUp(at(14))
+  await delay(0)
+  assert.equal(info().selected.id, 'low')
+  assert.ok(store.snapshot().status.enabled)
+  assert.deepEqual(requests.map(r => r.op), ['enable'])
+})
+
+test('a rejected selection never starts the engine and failed activation keeps the original grade', async t => {
   const { env, info, requests, choices, store } = await fixture(t)
   env.reject = true
   assert.equal(await store.commit(info().levels.at(-1)), false)

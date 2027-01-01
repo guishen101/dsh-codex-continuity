@@ -1,6 +1,6 @@
 {
   "name": "dsh-codex-continuity",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "description": "DSH 的 Codex 风格模型滑块与 ∞ 持续模式，可选 DSH 蓝和星云紫两套流动星光渐变 / Codex-style model picker and persistent mode for DSH with flowing blue and purple stardust gradients",
   "icon": "./icon.svg",
   "license": "MIT",
