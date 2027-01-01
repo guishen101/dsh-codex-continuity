@@ -27,7 +27,7 @@ async function fixture(t) {
   }
   const one = agents.get('one')
   const two = agents.get('two')
-  let seq = 0, events, handler, dispose
+  let seq = 0, events, handler, dispose, sections = []
   function change(a, operation, patch) {
     a.goal = patch ? { ...a.goal, ...patch, updatedAt: Date.now() } : undefined
     const goal = a.goal ? { ...a.goal } : undefined
@@ -55,11 +55,16 @@ async function fixture(t) {
   function mount() {
     dispose?.()
     events = new EventEmitter()
+    sections = []
     const services = {
       agents, goals, sessions: {},
       sessionProjections: { getProjections: s => ({ values: {
         tokenUsage: { uncachedInputTokens: agents.get(s.id).usage, outputTokens: 20 },
       } }) },
+      systemPrompt: {
+        getSectionOrder: name => name === 'TOOL_GOAL' ? 2400 : 0,
+        section: def => { sections.push(def); return () => {} },
+      },
       webServer: { register: route => {
         assert.equal(route.path, '/dsh-codex-continuity/api')
         assert.equal(route.kind, 'exact')
@@ -94,12 +99,14 @@ async function fixture(t) {
     await Promise.resolve()
   }
   return { plugin, one, two, agents, goals, event, call, status, mount, file,
-    created: a => events.emit('agent/created', { agent: a }), tick: ms => t.mock.timers.tick(ms) }
+    created: a => events.emit('agent/created', { agent: a }), tick: ms => t.mock.timers.tick(ms),
+    sectionDef: () => sections[0],
+  }
 }
 
 test('cold boot exports web server dependencies and validates requests', async t => {
   const { plugin, call } = await fixture(t)
-  assert.deepEqual(plugin.default.inject, ['webServer', 'agents', 'goals', 'sessionProjections'])
+  assert.deepEqual(plugin.default.inject, ['webServer', 'agents', 'goals', 'sessionProjections', 'systemPrompt'])
   assert.equal((await call({ op: 'selftest' })).selftest.version, 2)
   assert.equal((await call({ op: 'enable' }, 'one', { origin: 'https://other.invalid' })).code, 403)
   assert.equal((await call({ op: 'enable' }, 'one', { 'content-type': 'text/plain' })).code, 415)
@@ -287,4 +294,75 @@ test('do not revive a legacy system-generated objective', async t => {
   const repaired = await status({ op: 'enable', objective: '修复后的目标' })
   assert.equal(repaired.goal.objective, '修复后的目标')
   assert.ok(repaired.enabled)
+})
+
+test('persistent audit prompt is registered and only appears for an active goal', async t => {
+  const { one, status, sectionDef, goals } = await fixture(t)
+  const section = sectionDef()
+  assert.equal(section.name, 'codex-continuity:persistent-audit')
+  assert.equal(section.order, 2401)
+  assert.equal(section.text({ session: one.session }), '')
+  const started = await status({ op: 'start', objective: '验证审计提示', tokenBudget: 500 })
+  const text = section.text({ session: one.session })
+  assert.match(text, /No-progress check/)
+  assert.match(text, /Completion audit/)
+  assert.match(text, /Blocked audit/)
+  assert.match(text, /Token budget: 0 used \/ 500 total/)
+  one.usage += 123
+  assert.match(section.text({ session: one.session }), /123 used \/ 500 total/)
+  goals.complete(one, { id: started.goal.id, revision: one.goal.revision })
+  assert.equal(section.text({ session: one.session }), '')
+})
+
+test('three empty goal rounds auto-block with no-activity', async t => {
+  const { one, status, event } = await fixture(t)
+  const started = await status({ op: 'start', objective: '空转测试' })
+  for (let round = 1; round <= 3; round += 1) {
+    const source = { kind: 'goal', goalId: started.goal.id, revision: one.goal.revision, round }
+    await event(one, { content: [{ type: 'text', text: '<goal_round>' }], source })
+    await event(one, { turn: round, reason: { kind: 'completed' } }, 'turn/end')
+  }
+  assert.equal(one.goal.phase, 'blocked')
+  assert.equal(one.goal.blockedReason.code, 'no-activity')
+  const s = await status()
+  assert.equal(s.threadGoal.status, 'blocked')
+  assert.equal(s.enabled, false)
+})
+
+test('three identical automatic rounds auto-block with repeated-round', async t => {
+  const { one, status, event } = await fixture(t)
+  const started = await status({ op: 'start', objective: '重复动作测试' })
+  for (let round = 1; round <= 3; round += 1) {
+    await event(one, {
+      content: [{ type: 'text', text: '<goal_round>' }],
+      source: { kind: 'goal', goalId: started.goal.id, revision: one.goal.revision, round },
+    })
+    await event(one, { name: 'pwsh', arguments: JSON.stringify({ command: 'Get-ChildItem', description: 'xh' }) }, 'tool/call')
+    await event(one, { message: { content: [{ type: 'text', text: '同一句结论' }] } }, 'assistant/message')
+    await event(one, { turn: round, reason: { kind: 'completed' } }, 'turn/end')
+  }
+  assert.equal(one.goal.phase, 'blocked')
+  assert.equal(one.goal.blockedReason.code, 'repeated-round')
+})
+
+test('activity resets the empty-round counter before the fuse trips', async t => {
+  const { one, status, event } = await fixture(t)
+  const started = await status({ op: 'start', objective: '重置测试' })
+  const round = async (n, active) => {
+    await event(one, {
+      content: [{ type: 'text', text: '<goal_round>' }],
+      source: { kind: 'goal', goalId: started.goal.id, revision: one.goal.revision, round: n },
+    })
+    if (active) await event(one, { message: { content: [{ type: 'text', text: `工作 ${n}` }] } }, 'assistant/message')
+    await event(one, { turn: n, reason: { kind: 'completed' } }, 'turn/end')
+  }
+  await round(1, false)
+  await round(2, false)
+  await round(3, true)
+  await round(4, false)
+  await round(5, false)
+  assert.equal(one.goal.phase, 'active')
+  await round(6, false)
+  assert.equal(one.goal.phase, 'blocked')
+  assert.equal(one.goal.blockedReason.code, 'no-activity')
 })
